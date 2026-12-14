@@ -94,4 +94,25 @@ export class PrismaCoverageIntentRepository
       });
     }
   }
+
+  async listActiveMatching(
+    sport: string | null,
+    city: string | null,
+  ): Promise<CoverageIntent[]> {
+    try {
+      const rows = await this.prisma.coverageIntent.findMany({
+        where: {
+          unsubscribedAt: null,
+          ...(sport != null ? { sport: { in: [sport, ""] } } : {}),
+          ...(city != null ? { city: { in: [city, ""] } } : {}),
+        },
+        orderBy: { createdAt: "asc" },
+      });
+      return rows.map(toIntent);
+    } catch (error) {
+      throw new CoveragePersistenceError("Failed to load coverage intents", {
+        cause: error,
+      });
+    }
+  }
 }

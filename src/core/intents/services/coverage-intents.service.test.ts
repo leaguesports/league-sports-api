@@ -90,8 +90,8 @@ describe("coverage intent services", () => {
       "email is invalid",
     );
     await expect(
-      upsert.execute({ email: "a@b.com", sport: "tennis" }),
-    ).rejects.toThrow("sport must be padel, golf, or darts");
+      upsert.execute({ email: "a@b.com", sport: "tennis!" }),
+    ).rejects.toThrow("sport must be a slug such as rugby or premier-league");
   });
 
   test("seeded unsubscribed row reactivates on upsert", async () => {

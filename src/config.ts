@@ -5,6 +5,7 @@ import { z } from "zod";
 import { identityConfigSchema } from "./core/identity/config";
 import { googleOauthConfigSchema } from "./core/google-oauth/config";
 import { roadmapConfigSchema } from "./core/roadmap/config";
+import { intentsConfigSchema } from "./core/intents/config";
 import { ablyConfigSchema } from "./infra/ably";
 import { prismaConfigSchema } from "./infra/prisma";
 
@@ -18,7 +19,8 @@ export const configSchema = appConfigSchema
   .extend(ablyConfigSchema.shape)
   .extend(identityConfigSchema.shape)
   .extend(googleOauthConfigSchema.shape)
-  .extend(roadmapConfigSchema.shape);
+  .extend(roadmapConfigSchema.shape)
+  .extend(intentsConfigSchema.shape);
 
 export type Config = z.infer<typeof configSchema>;
 
@@ -112,6 +114,8 @@ export function getConfig(): Config {
       ROADMAP_FROM_EMAIL: process.env.ROADMAP_FROM_EMAIL || undefined,
       RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
       SENDGRID_API_KEY: process.env.SENDGRID_API_KEY || undefined,
+      COVERAGE_NOTIFY_SECRET: process.env.COVERAGE_NOTIFY_SECRET || undefined,
+      COVERAGE_FROM_EMAIL: process.env.COVERAGE_FROM_EMAIL || undefined,
     });
   } catch (error) {
     console.error(error);

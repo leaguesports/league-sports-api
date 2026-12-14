@@ -50,6 +50,21 @@ export class InMemoryCoverageIntentRepository
     return count;
   }
 
+  async listActiveMatching(
+    sport: string | null,
+    city: string | null,
+  ): Promise<CoverageIntent[]> {
+    return [...this.byId.values()]
+      .filter((intent) => intent.isActive)
+      .filter((intent) => {
+        const key = intent.uniquenessKey();
+        const sportOk = sport == null || key.sport === "" || key.sport === sport;
+        const cityOk = city == null || key.city === "" || key.city === city;
+        return sportOk && cityOk;
+      })
+      .map(clone);
+  }
+
   seed(intent: CoverageIntent): CoverageIntent {
     const stored = clone(intent);
     const { sport, city } = stored.uniquenessKey();

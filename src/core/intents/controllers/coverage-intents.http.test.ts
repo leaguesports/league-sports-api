@@ -172,11 +172,11 @@ describe("coverage intents HTTP", () => {
     const unknownSport = await fetch(`${server.url}/api/intents/coverage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "a@b.com", sport: "tennis" }),
+      body: JSON.stringify({ email: "a@b.com", sport: "tennis!" }),
     });
     expect(unknownSport.status).toBe(400);
     expect(await unknownSport.json()).toEqual({
-      error: "sport must be padel, golf, or darts",
+      error: "sport must be a slug such as rugby or premier-league",
     });
 
     const badToken = await fetch(

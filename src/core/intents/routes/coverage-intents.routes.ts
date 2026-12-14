@@ -15,5 +15,9 @@ export function createCoverageIntentsRoutes(
     void controller.unsubscribe(req, res);
   });
 
+  router.post("/api/intents/coverage/notify", (req, res) => {
+    void controller.notify(req, res);
+  });
+
   return router;
 }

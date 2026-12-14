@@ -35,8 +35,16 @@ describe("CoverageIntent", () => {
 
   test("rejects invalid email and unknown sport", () => {
     expect(() => normalizeCoverageEmail("not-an-email")).toThrow(DomainError);
-    expect(() => CoverageIntent.create({ email: "a@b.com", sport: "tennis" }))
-      .toThrow("sport must be padel, golf, or darts");
+    expect(() => CoverageIntent.create({ email: "a@b.com", sport: "rugby!" }))
+      .toThrow("sport must be a slug such as rugby or premier-league");
+  });
+
+  test("accepts any sport slug the site uses", () => {
+    expect(
+      CoverageIntent.create({ email: "a@b.com", sport: "Premier League" }).sportValue,
+    ).toBe("premier-league");
+    expect(CoverageIntent.create({ email: "a@b.com", sport: "rugby" }).sportValue)
+      .toBe("rugby");
   });
 
   test("caps city and sourcePage", () => {

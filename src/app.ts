@@ -61,6 +61,7 @@ export type CreateAppDependencies = {
   roadmapVoteRateLimiter?: RoadmapRateLimiter;
   coverageIntentRepository?: CoverageIntentRepository;
   coverageRateLimiter?: CoverageRateLimiter;
+  coverageEmailSender?: RoadmapEmailSender;
   sessionRepository?: SessionRepository;
   onSessionStarted?: (event: SessionStartedEvent) => void;
   joinLookupRateLimiter?: JoinLookupRateLimiter;
@@ -140,6 +141,7 @@ export async function createApp(
     config,
     coverageIntentRepository: dependencies.coverageIntentRepository,
     coverageRateLimiter: dependencies.coverageRateLimiter,
+    coverageEmailSender: dependencies.coverageEmailSender,
   });
   const sessions = createSessionsModule({
     prisma,

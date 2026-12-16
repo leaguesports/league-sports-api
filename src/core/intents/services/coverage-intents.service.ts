@@ -5,6 +5,7 @@ import {
 } from "../entities/coverage-intent";
 import { CoverageSportValue } from "../entities/coverage-sport";
 import { CoverageIntentRepository } from "../repositories/coverage-intent.repository";
+import { FollowIntentRepository } from "../repositories/follow-intent.repository";
 
 export type PublicCoverageIntent = {
   id: string;
@@ -40,16 +41,23 @@ export class UpsertCoverageIntent {
   }
 }
 
+/** Unsubscribes every coverage intent, and every follow, for one email. */
 export class UnsubscribeCoverageIntents {
-  constructor(private readonly repository: CoverageIntentRepository) {}
+  constructor(
+    private readonly repository: CoverageIntentRepository,
+    private readonly follows?: FollowIntentRepository,
+  ) {}
 
   async execute(input: { email: string }): Promise<{
     unsubscribed: true;
     count: number;
   }> {
     const email = normalizeCoverageEmail(input.email);
-    const count = await this.repository.unsubscribeAllByEmail(email);
-    return { unsubscribed: true, count };
+    const [coverage, follows] = await Promise.all([
+      this.repository.unsubscribeAllByEmail(email),
+      this.follows?.unsubscribeAllByEmail(email) ?? Promise.resolve(0),
+    ]);
+    return { unsubscribed: true, count: coverage + follows };
   }
 }
 

@@ -26,7 +26,6 @@ import {
   createPreferencesModule,
   PreferencesRepository,
 } from "./core/preferences";
-import { RealtimeClient } from "./core/realtime";
 import {
   createRoadmapModule,
   RoadmapEmailSender,
@@ -34,18 +33,10 @@ import {
   RoadmapRepository,
 } from "./core/roadmap";
 import {
-  createSessionsModule,
-  JoinLookupRateLimiter,
-  SessionPublisher,
-  SessionRepository,
-  SessionStartedEvent,
-} from "./core/sessions";
-import {
   createVenueModule,
   VenueFollowRepository,
   VenueRepository,
 } from "./core/venue";
-import { createRealtimeClient } from "./infra/ably";
 import { createPrismaClient } from "./infra/prisma";
 
 export type CreateAppDependencies = {
@@ -61,11 +52,6 @@ export type CreateAppDependencies = {
   roadmapVoteRateLimiter?: RoadmapRateLimiter;
   coverageIntentRepository?: CoverageIntentRepository;
   coverageRateLimiter?: CoverageRateLimiter;
-  sessionRepository?: SessionRepository;
-  onSessionStarted?: (event: SessionStartedEvent) => void;
-  joinLookupRateLimiter?: JoinLookupRateLimiter;
-  sessionPublisher?: SessionPublisher;
-  realtimeClient?: RealtimeClient;
 };
 
 export async function createApp(
@@ -141,15 +127,6 @@ export async function createApp(
     coverageIntentRepository: dependencies.coverageIntentRepository,
     coverageRateLimiter: dependencies.coverageRateLimiter,
   });
-  const sessions = createSessionsModule({
-    prisma,
-    tryGetSessionUserId: identity.tryGetSessionUserId,
-    sessionRepository: dependencies.sessionRepository,
-    onSessionStarted: dependencies.onSessionStarted,
-    joinLookupRateLimiter: dependencies.joinLookupRateLimiter,
-    sessionPublisher: dependencies.sessionPublisher,
-    realtime: dependencies.realtimeClient ?? createRealtimeClient(config),
-  });
 
   app.use(identity.router);
   app.use(venue.router);
@@ -159,7 +136,6 @@ export async function createApp(
   app.use(notifications.router);
   app.use(roadmap.router);
   app.use(intents.router);
-  app.use(sessions.router);
 
   app.use(
     (

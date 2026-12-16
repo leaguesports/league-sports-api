@@ -255,6 +255,22 @@ model CoverageIntent {
   @@index([unsubscribedAt])
 }
 
+// An email that follows a sport (kind "sport", slug "rugby") or a
+// competition (kind "series", slug "united-rugby-championship").
+model FollowIntent {
+  id             String    @id @default(uuid())
+  email          String
+  kind           String
+  slug           String
+  sourcePage     String?
+  createdAt      DateTime  @default(now())
+  unsubscribedAt DateTime?
+
+  @@unique([email, kind, slug])
+  @@index([email])
+  @@index([kind, slug])
+}
+
 // Join lobby for a live session. The foreign key lives on Session.lobbyId
 // so a session can exist without a lobby, and deleting the lobby clears it.
 model Lobby {

@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import { createApp } from "../../../app";
 import { Config } from "../../../config";
 import { InMemoryCoverageIntentRepository } from "../repositories/in-memory-coverage-intent.repository";
+import { InMemoryFollowIntentRepository } from "../repositories/in-memory-follow-intent.repository";
 import { InMemoryWindowRateLimiter } from "../services/rate-limiter";
 import { signCoverageUnsubscribeToken } from "../services/unsubscribe-token";
 
@@ -50,6 +51,7 @@ describe("coverage intents HTTP", () => {
     repo = new InMemoryCoverageIntentRepository();
     app = await createApp(config, {
       coverageIntentRepository: repo,
+      followIntentRepository: new InMemoryFollowIntentRepository(),
       coverageRateLimiter: new InMemoryWindowRateLimiter(20, 60_000),
     });
     server = await listen(app);
@@ -200,6 +202,7 @@ describe("coverage intents HTTP", () => {
     await app.locals.prisma?.$disconnect();
     app = await createApp(config, {
       coverageIntentRepository: repo,
+      followIntentRepository: new InMemoryFollowIntentRepository(),
       coverageRateLimiter: new InMemoryWindowRateLimiter(2, 60_000),
     });
     server = await listen(app);

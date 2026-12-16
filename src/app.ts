@@ -17,6 +17,7 @@ import {
   CoverageIntentRepository,
   CoverageRateLimiter,
   createIntentsModule,
+  FollowIntentRepository,
 } from "./core/intents";
 import {
   createNotificationsModule,
@@ -61,6 +62,7 @@ export type CreateAppDependencies = {
   roadmapVoteRateLimiter?: RoadmapRateLimiter;
   coverageIntentRepository?: CoverageIntentRepository;
   coverageRateLimiter?: CoverageRateLimiter;
+  followIntentRepository?: FollowIntentRepository;
   sessionRepository?: SessionRepository;
   onSessionStarted?: (event: SessionStartedEvent) => void;
   joinLookupRateLimiter?: JoinLookupRateLimiter;
@@ -140,6 +142,7 @@ export async function createApp(
     config,
     coverageIntentRepository: dependencies.coverageIntentRepository,
     coverageRateLimiter: dependencies.coverageRateLimiter,
+    followIntentRepository: dependencies.followIntentRepository,
   });
   const sessions = createSessionsModule({
     prisma,
